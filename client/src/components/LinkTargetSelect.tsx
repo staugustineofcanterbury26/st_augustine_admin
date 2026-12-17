@@ -24,6 +24,7 @@ const SITE_URLS = [
   { label: "Get Involved", value: "/get-involved" },
   { label: "Sacraments", value: "/sacraments" },
   { label: "Events", value: "/events" },
+  { label: "Bulletin Archive", value: "/bulletin-archive" },
   { label: "Gallery", value: "/gallery" },
   { label: "Meetings & Priest", value: "/meet-fr-manus" },
   { label: "Rentals", value: "/rentals" },

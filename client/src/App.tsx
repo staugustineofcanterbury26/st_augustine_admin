@@ -23,6 +23,7 @@ import Storage from "@/pages/Storage";
 import ContactMessages from "@/pages/ContactMessages";
 import Homepage from "@/pages/Homepage";
 import Navigation from "@/pages/Navigation";
+import NewsSlides from "@/pages/NewsSlides";
 
 function AdminRouter() {
   return (
@@ -44,6 +45,9 @@ function AdminRouter() {
       </Route>
       <Route path="/navigation">
         <ProtectedRoute><Navigation /></ProtectedRoute>
+      </Route>
+      <Route path="/news-slides">
+        <ProtectedRoute><NewsSlides /></ProtectedRoute>
       </Route>
       <Route path="/bulletins">
         <ProtectedRoute><Bulletins /></ProtectedRoute>

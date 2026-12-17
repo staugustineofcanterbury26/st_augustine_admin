@@ -546,6 +546,9 @@ export interface HomepageContent {
   newsTitle: string;
   newsContent: string;
   newsEnabled: boolean;
+  newsAutoplay: boolean;
+  newsIntervalSeconds: number;
+  newsMaxSlides: number;
   updatedAt: string;
 }
 
@@ -567,6 +570,38 @@ export interface HomepageData {
   hero: HomepageContent;
   sections: HomepageFeaturedSection[];
 }
+
+// ── News & Happenings slides ───────────────────────────────────────────────────
+
+export const NEWS_LIMITS = { title: 80, body: 300, ctaLabel: 24, displayDate: 40 } as const;
+
+export type NewsCategory = "news" | "event" | "announcement";
+
+export interface NewsSlide {
+  id: number;
+  title: string;
+  body: string;
+  category: NewsCategory;
+  ctaLabel: string;
+  ctaUrl: string;
+  displayDate: string;
+  eventId: number | null;
+  publishAt: string | null;
+  expireAt: string | null;
+  isActive: boolean;
+  sortOrder: number;
+  event: Event | null;
+}
+
+export type NewsSlideInput = Omit<NewsSlide, "id" | "sortOrder" | "event">;
+
+export const newsSlidesApi = {
+  getAll: () => api.get<NewsSlide[]>("/api/news-slides/admin"),
+  create: (data: NewsSlideInput) => api.post<NewsSlide>("/api/news-slides", data),
+  update: (id: number, data: NewsSlideInput) => api.put<NewsSlide>(`/api/news-slides/${id}`, data),
+  delete: (id: number) => api.delete(`/api/news-slides/${id}`),
+  reorder: (ids: number[]) => api.put("/api/news-slides/reorder", { ids }),
+};
 
 // ── Parishioner Ads ────────────────────────────────────────────────────────────
 

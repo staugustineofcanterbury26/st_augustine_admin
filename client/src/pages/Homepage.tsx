@@ -3,6 +3,7 @@ import { useFieldArray, useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
+import { Link } from "wouter";
 import AdminLayout from "@/components/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -59,7 +60,9 @@ const formSchema = z.object({
   heroSubtitle: z.string(),
   heroDescription: z.string(),
   newsTitle: z.string().max(200, "Title must be 200 characters or fewer").optional().default(""),
-  newsContent: z.string().max(5000, "Body must be 5000 characters or fewer").optional().default(""),
+  newsAutoplay: z.boolean().default(true),
+  newsIntervalSeconds: z.number().int().min(3, "At least 3 seconds").max(30, "At most 30 seconds").default(6),
+  newsMaxSlides: z.number().int().min(1, "At least 1").max(20, "At most 20").default(6),
   newsEnabled: z.boolean().optional().default(false),
   sections: z.array(sectionSchema),
 });
@@ -78,7 +81,9 @@ export default function Homepage() {
       heroSubtitle: "",
       heroDescription: "",
       newsTitle: "",
-      newsContent: "",
+      newsAutoplay: true,
+      newsIntervalSeconds: 6,
+      newsMaxSlides: 6,
       newsEnabled: false,
       sections: [],
     },
@@ -99,7 +104,9 @@ export default function Homepage() {
           heroSubtitle: res.data.hero.heroSubtitle,
           heroDescription: res.data.hero.heroDescription,
           newsTitle: res.data.hero.newsTitle ?? "",
-          newsContent: res.data.hero.newsContent ?? "",
+          newsAutoplay: res.data.hero.newsAutoplay ?? true,
+          newsIntervalSeconds: res.data.hero.newsIntervalSeconds ?? 6,
+          newsMaxSlides: res.data.hero.newsMaxSlides ?? 6,
           newsEnabled: res.data.hero.newsEnabled ?? false,
           sections: res.data.sections,
         });
@@ -117,7 +124,9 @@ export default function Homepage() {
         heroSubtitle: formData.heroSubtitle,
         heroDescription: formData.heroDescription,
         newsTitle: formData.newsTitle,
-        newsContent: formData.newsContent,
+        newsAutoplay: formData.newsAutoplay,
+        newsIntervalSeconds: formData.newsIntervalSeconds,
+        newsMaxSlides: formData.newsMaxSlides,
         newsEnabled: formData.newsEnabled,
       });
 
@@ -409,22 +418,54 @@ export default function Homepage() {
                 Leave blank to use the default title "News & Happenings".
               </p>
             </div>
-            <div className="space-y-1">
-              <Label className="text-xs">Body</Label>
-              <Textarea
-                rows={8}
-                {...form.register("newsContent")}
-                className="text-sm"
-              />
-              {form.formState.errors.newsContent && (
-                <p className="text-xs text-destructive">
-                  {form.formState.errors.newsContent.message}
-                </p>
-              )}
-              <p className="text-xs text-muted-foreground">
-                Line breaks are preserved. Toggle "Show on homepage" off to hide the section without deleting content.
-              </p>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="flex items-center gap-2 sm:pt-5">
+                <Switch
+                  id="news-autoplay"
+                  checked={form.watch("newsAutoplay") ?? true}
+                  onCheckedChange={(checked) =>
+                    form.setValue("newsAutoplay", checked, { shouldDirty: true })
+                  }
+                />
+                <Label htmlFor="news-autoplay" className="text-xs">
+                  Rotate slides automatically
+                </Label>
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="news-interval" className="text-xs">Seconds per slide</Label>
+                <Input
+                  id="news-interval"
+                  type="number"
+                  min={3}
+                  max={30}
+                  {...form.register("newsIntervalSeconds", { valueAsNumber: true })}
+                  className="h-8 text-sm"
+                />
+                {form.formState.errors.newsIntervalSeconds && (
+                  <p className="text-xs text-destructive">{form.formState.errors.newsIntervalSeconds.message}</p>
+                )}
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="news-max" className="text-xs">Most slides to show</Label>
+                <Input
+                  id="news-max"
+                  type="number"
+                  min={1}
+                  max={20}
+                  {...form.register("newsMaxSlides", { valueAsNumber: true })}
+                  className="h-8 text-sm"
+                />
+                {form.formState.errors.newsMaxSlides && (
+                  <p className="text-xs text-destructive">{form.formState.errors.newsMaxSlides.message}</p>
+                )}
+              </div>
             </div>
+            <p className="text-xs text-muted-foreground">
+              Slides pause when a visitor hovers over them or has reduced motion turned on. Toggle "Show on homepage" off to hide the whole section without deleting any slides.{" "}
+              <Link href="/news-slides" className="font-medium text-primary underline">
+                Manage the slides
+              </Link>
+            </p>
           </CardContent>
         </Card>
 
