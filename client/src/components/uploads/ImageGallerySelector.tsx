@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { galleryApi, type GalleryImage } from "@/lib/api";
+import { safeImageUrl } from "@/lib/utils";
 import { CheckCircle2, Search } from "lucide-react";
 
 interface ImageGallerySelectorProps {
@@ -120,7 +121,7 @@ export function ImageGallerySelector({ open, onClose, onSelect }: ImageGallerySe
                   }`}
                 >
                   <img
-                    src={image.thumbnailUrl || image.url || undefined}
+                    src={safeImageUrl(image.thumbnailUrl || image.url)}
                     alt={image.title}
                     className="w-full aspect-square object-cover"
                     onError={(e) => {

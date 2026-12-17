@@ -179,7 +179,7 @@ export default function Login() {
                     <Input
                       id="email"
                       type="email"
-                      placeholder="admin@staugustine.ca"
+                      placeholder="user@staugustineofcanterbury.com"
                       className="pl-9"
                       autoComplete="email"
                       {...register("email")}

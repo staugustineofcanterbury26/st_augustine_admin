@@ -204,6 +204,7 @@ export interface ParishInfo {
   donationUrl?: string;
   donationButtonText: string;
   donationOpenNewTab: boolean;
+  pastEventsRetentionDays: number;
   missionStatement: string;
   welcomeMessage: string;
   missionTagline: string;

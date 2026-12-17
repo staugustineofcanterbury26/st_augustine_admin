@@ -34,7 +34,7 @@ import {
 } from "@/components/ui/table";
 import { pagesApi, type Page, galleryApi, type GalleryImage, navigationApi, type NavigationItem, type PageImage } from "@/lib/api";
 import { Plus, Pencil, Trash2, Globe, EyeOff, ExternalLink, ImagePlus, X, Images, ChevronUp, ChevronDown } from "lucide-react";
-import { formatDateTime } from "@/lib/utils";
+import { formatDateTime, safeImageUrl } from "@/lib/utils";
 import { ImageGallerySelector } from "@/components/uploads/ImageGallerySelector";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -1253,7 +1253,7 @@ export default function Pages() {
               <Label>Hero image <span className="text-muted-foreground font-normal">(full-width banner at top of page)</span></Label>
               {imageUrl ? (
                 <div className="relative rounded-lg overflow-hidden border border-input h-32 bg-muted">
-                  <img src={imageUrl} alt="Hero" className="w-full h-full object-cover" />
+                  <img src={safeImageUrl(imageUrl)} alt="Hero" className="w-full h-full object-cover" />
                   {editing && (
                     <button type="button" onClick={handleRemoveImage}
                       className="absolute top-1.5 right-1.5 bg-black/60 hover:bg-black/80 text-white rounded-full p-1 transition-colors" title="Remove">
@@ -1387,7 +1387,7 @@ export default function Pages() {
                       <div className="flex gap-4">
                         {/* Image thumbnail */}
                         <div className="flex-shrink-0 w-24 h-24 rounded-lg overflow-hidden border bg-muted">
-                          <img src={card.imageUrl} alt={card.title || `Card ${idx + 1}`} className="w-full h-full object-cover" />
+                          <img src={safeImageUrl(card.imageUrl)} alt={card.title || `Card ${idx + 1}`} className="w-full h-full object-cover" />
                         </div>
                         {/* Fields */}
                         <div className="flex-1 space-y-2">

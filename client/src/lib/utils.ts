@@ -22,3 +22,13 @@ export function formatDateTime(dateStr: string): string {
     minute: "2-digit",
   });
 }
+
+/** Returns the URL only if it is http(s), root-relative, blob: or an image data: URI; otherwise undefined. */
+export function safeImageUrl(url: string | null | undefined): string | undefined {
+  if (!url) return undefined;
+  const trimmed = url.trim();
+  if (/^(https?:\/\/|\/(?!\/)|blob:|data:image\/(png|jpe?g|gif|webp|avif);)/i.test(trimmed)) {
+    return trimmed;
+  }
+  return undefined;
+}

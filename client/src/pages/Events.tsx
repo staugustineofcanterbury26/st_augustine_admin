@@ -27,7 +27,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { eventsApi, pastoralUnitApi, galleryApi, type Event, type GalleryImage } from "@/lib/api";
+import { eventsApi, pastoralUnitApi, galleryApi, parishInfoApi, type Event, type GalleryImage } from "@/lib/api";
+import { isArchivedEvent } from "@/lib/eventArchive";
 import { Plus, Pencil, Trash2, Calendar, CalendarDays, ImagePlus, X, Images } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import { ImageGallerySelector } from "@/components/uploads/ImageGallerySelector";
@@ -123,6 +124,37 @@ export default function Events() {
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [parishLocations, setParishLocations] = useState<string[]>([]);
+
+  // Past-events retention (site-wide, stored on parish_info)
+  const [retentionDays, setRetentionDays] = useState(90);
+  const [retentionInput, setRetentionInput] = useState("90");
+  const [savingRetention, setSavingRetention] = useState(false);
+
+  useEffect(() => {
+    parishInfoApi.get()
+      .then((res) => {
+        setRetentionDays(res.data.pastEventsRetentionDays);
+        setRetentionInput(String(res.data.pastEventsRetentionDays));
+      })
+      .catch(() => { /* keep defaults */ });
+  }, []);
+
+  const retentionValue = Number(retentionInput);
+  const retentionValid = retentionInput.trim() !== "" && Number.isInteger(retentionValue) && retentionValue >= 0 && retentionValue <= 3650;
+
+  const saveRetention = async () => {
+    if (!retentionValid) return;
+    setSavingRetention(true);
+    try {
+      await parishInfoApi.update({ pastEventsRetentionDays: retentionValue });
+      setRetentionDays(retentionValue);
+      toast.success("Past events setting saved");
+    } catch {
+      toast.error("Failed to save setting");
+    } finally {
+      setSavingRetention(false);
+    }
+  };
 
   // Load parish locations for the datalist once on mount
   useEffect(() => {
@@ -303,6 +335,37 @@ export default function Events() {
       title="Events"
       description="Create and manage parish events and activities."
     >
+      <Card className="mb-6">
+        <CardContent className="flex flex-col gap-3 p-5 sm:flex-row sm:items-end">
+          <div className="flex-1 space-y-1.5">
+            <Label htmlFor="retentionDays">Keep past events on the public site for (days)</Label>
+            <p className="text-xs text-muted-foreground">
+              Events older than this are hidden from the public "Past Events" list. They stay published and are
+              marked "Archived" here. Use 0 to never hide past events.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Input
+              id="retentionDays"
+              type="number"
+              min={0}
+              max={3650}
+              step={1}
+              className="w-24"
+              value={retentionInput}
+              onChange={(e) => setRetentionInput(e.target.value)}
+              aria-invalid={!retentionValid}
+            />
+            <Button
+              onClick={() => void saveRetention()}
+              disabled={!retentionValid || savingRetention || retentionValue === retentionDays}
+            >
+              {savingRetention ? "Saving…" : "Save"}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
       <div className="flex items-center justify-between mb-6">
         <Tabs value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
           <TabsList>
@@ -336,6 +399,11 @@ export default function Events() {
                     <h3 className="font-semibold font-playfair">{event.title}</h3>
                     {!event.isPublished && <Badge variant="warning">Draft</Badge>}
                     {event.isRecurring && <Badge variant="outline">Recurring</Badge>}
+                    {isArchivedEvent(event, retentionDays) && (
+                      <Badge variant="outline" title="Too old to appear under Past Events on the public site. Still published.">
+                        Archived
+                      </Badge>
+                    )}
                   </div>
                   <p className="text-sm text-muted-foreground line-clamp-1 mb-2">{event.description}</p>
                   <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
